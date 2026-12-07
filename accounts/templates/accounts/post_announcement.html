@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Announcement | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/lecturer_dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Lecturer Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'lecturer_dashboard' %}" class="nav-item">
+            <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#courses" class="nav-item">
+            <span class="icon">📚</span> My Courses
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#assignments" class="nav-item">
+            <span class="icon">📝</span> Assignments
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#submissions" class="nav-item">
+            <span class="icon">📥</span> Submissions
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#grades" class="nav-item">
+            <span class="icon">📊</span> Grades
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#announcements" class="nav-item active">
+            <span class="icon">📢</span> Announcements
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#students" class="nav-item">
+            <span class="icon">👩‍🎓</span> My Students
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout/" class="logout-btn">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Post Announcement</h1>
+            <p>Share an announcement with your students</p>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'lecturer_dashboard' %}" class="btn-outline">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- FORM -->
+    <div class="section">
+        <div class="form-card">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="section-title">
+                    <h3>📢 Announcement Details</h3>
+                </div>
+
+                <!-- Title -->
+                <div class="form-group">
+                    <label>Announcement Title</label>
+                    <input type="text"
+                           name="title"
+                           placeholder="Enter announcement title"
+                           required>
+                </div>
+
+                <!-- Target Audience -->
+                <div class="form-group">
+                    <label>Post To</label>
+                    <select name="target" id="targetSelect" onchange="toggleCourse()">
+                        <option value="all">All Users</option>
+                        <option value="students">All Students</option>
+                        <option value="course">Specific Course</option>
+                    </select>
+                </div>
+
+                <!-- Course (shown only when Specific Course is selected) -->
+                <div class="form-group" id="courseGroup" style="display:none;">
+                    <label>Select Course</label>
+                    <select name="course">
+                        <option value="" disabled selected>-- Select Course --</option>
+                        {% for course in courses %}
+                        <option value="{{ course.id }}">
+                            {{ course.course_code }} — {{ course.course_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Body -->
+                <div class="form-group">
+                    <label>Announcement Body</label>
+                    <textarea name="body"
+                              rows="6"
+                              placeholder="Type your announcement here..."
+                              required></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="form-buttons">
+                    <button type="submit" class="register-btn">
+                        📢 Post Announcement
+                    </button>
+                    <a href="{% url 'lecturer_dashboard' %}" class="btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleCourse() {
+        const target      = document.getElementById('targetSelect').value;
+        const courseGroup = document.getElementById('courseGroup');
+        courseGroup.style.display = target === 'course' ? 'block' : 'none';
+    }
+</script>
+
+</body>
+</html>

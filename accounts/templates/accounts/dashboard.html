@@ -1,0 +1,427 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Student Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#overview" class="nav-item active"><span class="icon">🏠</span> Dashboard</a>
+        <a href="#courses" class="nav-item"><span class="icon">📚</span> My Courses</a>
+        <a href="#assignments" class="nav-item"><span class="icon">📝</span> Assignments</a>
+        <a href="#grades" class="nav-item"><span class="icon">📊</span> Grades</a>
+        <a href="#announcements" class="nav-item"><span class="icon">📢</span> Announcements</a>
+        <a href="#timetable" class="nav-item"><span class="icon">🗓️</span> Timetable</a>
+        <a href="#resources" class="nav-item"><span class="icon">📁</span> Resources</a>
+        <a href="{% url 'attendance' %}" class="nav-item">
+    <span class="icon">📋</span> Attendance
+</a>
+
+<a href="{% url 'profile' %}" class="nav-item">
+    <span class="icon">👤</span> My Profile
+</a>
+
+    </nav>
+    <div class="sidebar-footer"><a href="/logout/" class="logout-btn">🚪 Logout</a></div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="topbar-left"><h1>Student Dashboard</h1><p>Welcome back, <strong>{{ student.first_name }} {{ student.last_name }}</strong> 👋</p></div>
+        <div class="topbar-right"><div class="student-badge"><div class="avatar">{{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}</div><div><p class="badge-name">{{ student.first_name }} {{ student.last_name }}</p><p class="badge-id">{{ student.username }}</p></div></div></div>
+    </div>
+
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section">
+        <div class="stats-grid">
+            <div class="stat-card burgundy"><div class="stat-icon">📚</div><div class="stat-info"><h3>{{ courses.count }}</h3><p>Enrolled Courses</p></div></div>
+            <div class="stat-card emerald"><div class="stat-icon">📝</div><div class="stat-info"><h3>{{ pending_assignments.count }}</h3><p>Pending Assignments</p></div></div>
+            <div class="stat-card gold"><div class="stat-icon">📊</div><div class="stat-info"><h3>{{ average_grade|floatformat:1 }}</h3><p>Average Grade</p></div></div>
+            <div class="stat-card charcoal"><div class="stat-icon">📢</div><div class="stat-info"><h3>{{ announcements.count }}</h3><p>New Announcements</p></div></div>
+        </div>
+    </section>
+
+    <!-- COURSES - NOW CLICKABLE -->
+    <section id="courses" class="section">
+        <div class="section-header"><h2>📚 My Courses</h2><span class="badge-count">{{ courses.count }} enrolled</span></div>
+        <div class="courses-grid">
+            {% for course in courses %}
+            <div class="course-card">
+                <div class="course-top {% cycle 'burgundy-bg' 'emerald-bg' 'gold-bg' %}"><span class="course-code">{{ course.course_code }}</span><span style="color:white;">📘</span></div>
+                <div class="course-body">
+                    <h3>{{ course.course_name }}</h3>
+                    {% if course.lecturer %}<p>{{ course.lecturer.get_full_name }}</p>{% else %}<p>Lecturer not assigned</p>{% endif %}
+                    <p><strong>Faculty:</strong> {{ course.get_faculty_display }}</p>
+                    <p><strong>Year:</strong> {{ course.get_year_display }}</p>
+                    <p><strong>Semester:</strong> {{ course.get_semester_display }}</p>
+                    {% if course.description %}<p style="font-size:13px; color:#666;">{{ course.description|truncatewords:15 }}</p>{% endif %}
+                    <!-- CLICKABLE BUTTONS -->
+                     <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+    <a href="#" data-go="#resources" class="btn-action" style="background:#7b1d2e; color:white; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:500;">📁 Materials</a>
+    <a href="#" data-go="#assignments" class="btn-action" style="background:#2d6a4f; color:white; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:500;">📝 Tasks</a>
+    <button class="btn-action course-view-btn" 
+        data-code="{{ course.course_code }}"
+        data-name="{{ course.course_name }}"
+        data-lecturer="{{ course.lecturer.get_full_name|default:'Not assigned' }}"
+        data-faculty="{{ course.get_faculty_display }}"
+        data-year="{{ course.get_year_display }}"
+        data-sem="{{ course.get_semester_display }}"
+        data-desc="{{ course.description|default:'No description available.' }}"
+        style="background:#333; color:white; padding:8px 14px; border-radius:6px; border:none; cursor:pointer; font-weight:500;">👁️ View</button>
+</div>
+                     
+
+                    
+                    
+                </div>
+            </div>
+            {% empty %}<div class="announcement-card"><div class="ann-icon">📚</div><div class="ann-body"><h3>No courses enrolled</h3><p>You are not currently enrolled in any active courses.</p></div></div>{% endfor %}
+        </div>
+    </section>
+
+    <!-- ASSIGNMENTS - ENHANCED WITH TABS -->
+    <section id="assignments" class="section">
+        <div class="section-header"><h2>📝 Assignments</h2><div style="display:flex; gap:8px;"><span class="badge-count pending">{{ pending_assignments.count }} pending</span><span class="badge-count">{{ submitted_assignments.count }} submitted</span></div></div>
+
+        <!-- Tabs -->
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+            <button onclick="switchAssign('pending')" id="btn-pending" class="btn-action" style="background:#2d6a4f; color:white;">Pending</button>
+            <button onclick="switchAssign('submitted')" id="btn-submitted" class="btn-action">Submitted</button>
+        </div>
+
+        <div id="pending-box">
+            <div class="table-wrapper"><table class="data-table"><thead><tr><th>Assignment</th><th>Course</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>{% for assignment in pending_assignments %}<tr><td>{{ assignment.title }}</td><td>{{ assignment.course.course_name }}</td><td>{{ assignment.due_date|date:"d M Y" }}</td><td><span class="status pending">Pending</span></td><td><a href="{% url 'submit_assignment' assignment.id %}" class="btn-action">📄 View & Submit</a></td></tr>{% empty %}<tr><td colspan="5" style="text-align:center;">No pending assignments.</td></tr>{% endfor %}</tbody></table></div>
+        </div>
+
+        <div id="submitted-box" style="display:none;">
+            <div class="table-wrapper"><table class="data-table"><thead><tr><th>Assignment</th><th>Course</th><th>Submitted On</th><th>Status</th><th>Marks</th><th>Feedback</th></tr></thead>
+                <tbody>{% for submission in submitted_assignments %}<tr><td>{{ submission.assignment.title }}</td><td>{{ submission.assignment.course.course_name }}</td><td>{{ submission.submitted_at|date:"d M Y" }}</td><td>{% if submission.status == 'graded' %}<span class="status active">Graded</span>{% else %}<span class="status submitted">Submitted</span>{% endif %}</td><td>{% if submission.status == 'graded' %}<strong>{{ submission.marks }} / {{ submission.assignment.max_marks }}</strong>{% else %}—{% endif %}</td><td>{% if submission.status == 'graded' %}{{ submission.feedback|default:"No feedback" }}{% else %}Awaiting grading{% endif %}</td></tr>{% empty %}<tr><td colspan="6" style="text-align:center;">No submitted assignments yet.</td></tr>{% endfor %}</tbody></table></div>
+        </div>
+    </section>
+
+    <!-- GRADES -->
+    <section id="grades" class="section">
+        <div class="section-header"><h2>📊 My Grades</h2><span class="badge-count">Semester 1 — 2026</span></div>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>Course</th><th>Code</th><th>CAT 1</th><th>CAT 2</th><th>Assignment</th><th>Exam</th><th>Total</th><th>Grade</th></tr></thead>
+            <tbody>{% for grade in grades %}<tr><td>{{ grade.course.course_name }}</td><td>{{ grade.course.course_code }}</td><td>{{ grade.cat1 }}</td><td>{{ grade.cat2 }}</td><td>{{ grade.assignment_marks }}</td><td>{{ grade.exam }}</td><td><strong>{{ grade.total }}</strong></td><td>{% if grade.grade == 'A' %}<span class="grade-badge A">{{ grade.grade }}</span>{% elif grade.grade == 'B+' or grade.grade == 'A-' %}<span class="grade-badge B">{{ grade.grade }}</span>{% else %}<span class="grade-badge C">{{ grade.grade }}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="8" style="text-align:center; color:#888;">No grades recorded yet.</td></tr>{% endfor %}</tbody></table></div>
+    </section>
+
+    <!-- ANNOUNCEMENTS - CLICKABLE -->
+    <section id="announcements" class="section">
+        <div class="section-header"><h2>📢 Announcements</h2><span class="badge-count">{{ announcements.count }} new</span></div>
+        <div class="announcements-list">{% for announcement in announcements %}<div class="announcement-card new"><div class="ann-icon">📢</div><div class="ann-body"><h3>{{ announcement.title }}</h3><p>{{ announcement.body }}</p><span class="ann-meta">Posted by: {{ announcement.posted_by }} &nbsp;|&nbsp; {{ announcement.posted_at|date:"d M Y" }}</span></div><span class="new-badge">New</span></div>{% empty %}<div class="announcement-card"><div class="ann-icon">📢</div><div class="ann-body"><h3>No announcements</h3><p>There are no announcements available.</p></div></div>{% endfor %}</div>
+    </section>
+
+    <!-- TIMETABLE - CLICKABLE -->
+     <section id="timetable" class="section">
+    <div class="section-header"><h2>🗓️ Class Timetable</h2><span class="badge-count">Semester 1 — 2026</span></div>
+    <div class="table-wrapper">
+        <table class="data-table timetable">
+            <thead><tr><th>Day</th><th>Course</th><th>Time</th><th>Venue</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for item in timetable %}
+                <tr>
+                    <td><strong>{{ item.get_day_display }}</strong></td>
+                    <td>{{ item.course.course_code }} - {{ item.course.course_name }}</td>
+                    <td>{{ item.start_time|time:"H:i" }} - {{ item.end_time|time:"H:i" }}</td>
+                    <td>{{ item.venue }}</td>
+                    <td>
+                        <button onclick="let r=this.closest('tr'); openCourseModal(r.cells[0].innerText, r.cells[1].innerText, r.cells[2].innerText, r.cells[3].innerText)" style="background:#7b1d2e; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px;">View Course</button>
+                        
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center;">No timetable available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+    
+
+    <!-- RESOURCES - CLICKABLE -->
+     <section id="resources" class="section">
+    <div class="section-header">
+        <h2>📁 Learning Resources</h2>
+        <span class="badge-count">Course Materials</span>
+    </div>
+
+    <div class="courses-grid">
+        {% for resource in resources %}
+        <div class="course-card">
+
+            <div class="course-top burgundy-bg">
+                <span class="course-code">
+                    {{ resource.course.course_code }}
+                </span>
+            </div>
+
+            <div class="course-body">
+                <h3>{{ resource.title }}</h3>
+
+                <p>
+                    {{ resource.course.course_code }} —
+                    {{ resource.course.course_name }}
+                </p>
+
+                {% if resource.description %}
+                <p style="font-size:13px;">
+                    {{ resource.description|truncatewords:20 }}
+                </p>
+                {% endif %}
+
+                <div style="display:flex; gap:8px; margin-top:10px;">
+
+                    <a href="{{ resource.file.url }}"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn-action">
+                        📖 Open Resource
+                    </a>
+
+                    <a href="{{ resource.file.url }}"
+                       download
+                       class="btn-action">
+                        ⬇️ Download
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="announcement-card">
+            <div class="ann-icon">📁</div>
+            <div class="ann-body">
+                <h3>No resources available</h3>
+                <p>Your lecturers have not uploaded any course materials yet.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+</div>
+
+<div id="courseModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:white; width:90%; max-width:500px; border-radius:12px; padding:25px; position:relative;">
+    <button onclick="document.getElementById('courseModal').style.display='none'" style="position:absolute; top:10px; right:15px; border:none; background:none; font-size:22px; cursor:pointer;">✖</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+function openCourseModalFromBtn(btn){
+  const code = btn.dataset.code || 'N/A';
+  const name = btn.dataset.name || 'N/A';
+  const lecturer = btn.dataset.lecturer || 'Not assigned';
+  const faculty = btn.dataset.faculty || 'N/A';
+  const year = btn.dataset.year || 'N/A';
+  const sem = btn.dataset.sem || 'N/A';
+  const desc = btn.dataset.desc || 'No description available.';
+  document.getElementById('modalContent').innerHTML = `<h2 style="color:#7b1d2e; margin-bottom:5px;">${code}</h2><h3 style="margin-bottom:15px;">${name}</h3><p><b>Lecturer:</b> ${lecturer}</p><p><b>Faculty:</b> ${faculty}</p><p><b>Year:</b> ${year}</p><p><b>Semester:</b> ${sem}</p><hr style="margin:15px 0;"><p>${desc}</p>`;
+  document.getElementById('courseModal').style.display='flex';
+}
+function openTimetable(day,course,time,venue){
+  document.getElementById('modalContent').innerHTML = `<p style="color:#7b1d2e; font-weight:bold;">${day}</p><p><b>${course}</b></p><p>Time: ${time}</p><p>Venue: ${venue}</p>`;
+  document.getElementById('courseModal').style.display='flex';
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.course-view-btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      openCourseModalFromBtn(this);
+    });
+  });
+
+  document.getElementById('courseModal').onclick = function(e){
+    if(e.target === this) this.style.display = 'none';
+  };
+});
+
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const sections = document.querySelectorAll(".section");
+        const navLinks = document.querySelectorAll(".nav-item");
+
+        window.showSection = function(sectionId) {
+            sections.forEach(s => s.style.display = "none");
+            const sel = document.querySelector(sectionId);
+            if(sel) sel.style.display = "block";
+            navLinks.forEach(i => i.classList.remove("active"));
+            const activeLink = document.querySelector(`.nav-item[href="${sectionId}"]`);
+            if(activeLink) activeLink.classList.add("active");
+            history.pushState(null, "", sectionId);
+        }
+
+        navLinks.forEach(function (link) {
+            link.addEventListener("click", function (event) {
+                const target = this.getAttribute("href");
+                if (target.startsWith("#")) {
+                    event.preventDefault();
+                    showSection(target);
+                }
+            });
+        });
+
+        document.querySelectorAll("[data-go]").forEach(btn => {
+            btn.addEventListener("click", function(e){
+                e.preventDefault();
+                showSection(this.getAttribute("data-go"));
+            });
+        });
+
+        showSection(window.location.hash || "#overview");
+    });
+
+    function switchAssign(type){
+        document.getElementById('pending-box').style.display = type === 'pending' ? 'block' : 'none';
+        document.getElementById('submitted-box').style.display = type === 'submitted' ? 'block' : 'none';
+        document.getElementById('btn-pending').style.background = type === 'pending' ? '#2d6a4f' : '#f0f0f0';
+        document.getElementById('btn-pending').style.color = type === 'pending' ? 'white' : '#333';
+        document.getElementById('btn-submitted').style.background = type === 'submitted' ? '#2d6a4f' : '#f0f0f0';
+        document.getElementById('btn-submitted').style.color = type === 'submitted' ? 'white' : '#333';
+    }
+
+    function openCourseModal(btn){
+        const code = btn.dataset.code;
+        const name = btn.dataset.name;
+        const lecturer = btn.dataset.lecturer;
+        const faculty = btn.dataset.faculty;
+        const year = btn.dataset.year;
+        const sem = btn.dataset.sem;
+        const desc = btn.dataset.desc;
+
+        const html = `
+            <h2 style="color:#7b1d2e; margin-bottom:5px;">${code}</h2>
+            <h3 style="margin-bottom:15px;">${name}</h3>
+            <p><strong>Lecturer:</strong> ${lecturer}</p>
+            <p><strong>Faculty:</strong> ${faculty}</p>
+            <p><strong>Year:</strong> ${year}</p>
+            <p><strong>Semester:</strong> ${sem}</p>
+            <hr style="margin:15px 0;">
+            <p style="color:#555; font-size:14px;">${desc}</p>
+            <div style="display:flex; gap:8px; margin-top:20px;">
+                <a href="#" onclick="closeModal(); showSection('#resources'); return false;" style="background:#7b1d2e; color:white; padding:8px 14px; border-radius:6px; text-decoration:none;">📁 Materials</a>
+                <a href="#" onclick="closeModal(); showSection('#assignments'); return false;" style="background:#2d6a4f; color:white; padding:8px 14px; border-radius:6px; text-decoration:none;">📝 Assignments</a>
+            </div>
+        `;
+        document.getElementById('modalContent').innerHTML = html;
+        document.getElementById('courseModal').style.display = 'flex';
+    }
+
+    function closeModal(){
+        document.getElementById('courseModal').style.display = 'none';
+    }
+
+    // close modal if click outside
+    document.getElementById('courseModal').addEventListener('click', function(e){
+        if(e.target === this) closeModal();
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const sections = document.querySelectorAll(".section");
+        const navLinks = document.querySelectorAll(".nav-item");
+
+        window.showSection = function(sectionId) {
+            sections.forEach(s => s.style.display = "none");
+            const sel = document.querySelector(sectionId);
+            if(sel) sel.style.display = "block";
+            // update sidebar active
+            navLinks.forEach(i => i.classList.remove("active"));
+            const activeLink = document.querySelector(`.nav-item[href="${sectionId}"]`);
+            if(activeLink) activeLink.classList.add("active");
+            history.pushState(null, "", sectionId);
+        }
+
+        navLinks.forEach(function (link) {
+            link.addEventListener("click", function (event) {
+                const target = this.getAttribute("href");
+                if (target.startsWith("#")) {
+                    event.preventDefault();
+                    showSection(target);
+                }
+            });
+        });
+
+        // NEW: make any button with data-go work
+        document.querySelectorAll("[data-go]").forEach(btn => {
+            btn.addEventListener("click", function(e){
+                e.preventDefault();
+                showSection(this.getAttribute("data-go"));
+            });
+        });
+
+        showSection(window.location.hash || "#overview");
+    });
+
+    function switchAssign(type){
+        document.getElementById('pending-box').style.display = type === 'pending' ? 'block' : 'none';
+        document.getElementById('submitted-box').style.display = type === 'submitted' ? 'block' : 'none';
+        document.getElementById('btn-pending').style.background = type === 'pending' ? '#2d6a4f' : '#f0f0f0';
+        document.getElementById('btn-pending').style.color = type === 'pending' ? 'white' : '#333';
+        document.getElementById('btn-submitted').style.background = type === 'submitted' ? '#2d6a4f' : '#f0f0f0';
+        document.getElementById('btn-submitted').style.color = type === 'submitted' ? 'white' : '#333';
+    }
+    function viewThisCourse(courseCode){
+    showSection('#courses');
+    // highlight the course
+    setTimeout(() => {
+        document.querySelectorAll('.course-card').forEach(card => {
+            card.style.outline = '';
+            if(card.innerHTML.includes(courseCode)){
+                card.style.outline = '3px solid #7b1d2e';
+                card.scrollIntoView({behavior: 'smooth', block: 'center'});
+                setTimeout(() => card.style.outline = '', 3000);
+            }
+        });
+    }, 100);
+}
+function openCourseModal(code, name, lecturer, faculty, year, sem, desc){
+    const html = `
+        <h2 style="color:#7b1d2e; margin-bottom:5px;">${code}</h2>
+        <h3 style="margin-bottom:15px;">${name}</h3>
+        <p><strong>Lecturer:</strong> ${lecturer}</p>
+        <p><strong>Faculty:</strong> ${faculty}</p>
+        <p><strong>Year:</strong> ${year}</p>
+        <p><strong>Semester:</strong> ${sem}</p>
+        <hr style="margin:15px 0;">
+        <p style="color:#555; font-size:14px;">${desc || 'No description available.'}</p>
+        <div style="display:flex; gap:8px; margin-top:20px;">
+            <a href="#" data-go="#resources" onclick="closeModal(); showSection('#resources')" class="btn-action" style="background:#7b1d2e; color:white; padding:8px 14px; border-radius:6px; text-decoration:none;">📁 Materials</a>
+            <a href="#" data-go="#assignments" onclick="closeModal(); showSection('#assignments')" class="btn-action" style="background:#2d6a4f; color:white; padding:8px 14px; border-radius:6px; text-decoration:none;">📝 Assignments</a>
+        </div>
+    `;
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('courseModal').style.display = 'flex';
+}
+
+function closeModal(){
+    document.getElementById('courseModal').style.display = 'none';
+}
+// close if click outside
+document.getElementById('courseModal').addEventListener('click', function(e){
+    if(e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>

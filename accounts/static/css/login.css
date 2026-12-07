@@ -1,0 +1,308 @@
+/* ==========================================
+   LOGIN PAGE STYLES — login.css
+   Colours: Burgundy #6B0F2B | Gold #DAA520
+            Wheat #F5DEB3 | White #FFFFFF
+            Charcoal #2c2c2c | Emerald #2E8B57
+========================================== */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 16px;
+}
+
+/* ── PAGE WRAPPER ── */
+.page-wrapper {
+    display: flex;
+    width: 100%;
+    max-width: 900px;
+    min-height: 580px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+/* ── LEFT PANEL ── */
+.left-panel {
+    width: 42%;
+    background: linear-gradient(160deg, #6B0F2B 0%, #8B1A3A 40%, #1B5E35 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.left-panel::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+}
+
+.left-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(218,165,32,0.08);
+}
+
+.left-panel .logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 50%;
+    border: 4px solid rgba(255,255,255,0.25);
+    padding: 6px;
+    background: rgba(255,255,255,0.1);
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.left-panel h2 {
+    color: #F5DEB3;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.divider-line {
+    width: 50px;
+    height: 3px;
+    background: #DAA520;
+    border-radius: 2px;
+    margin: 14px auto;
+    position: relative;
+    z-index: 1;
+}
+
+.left-panel p {
+    color: rgba(255,255,255,0.72);
+    font-size: 12.5px;
+    text-align: center;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+}
+
+.left-panel .tagline {
+    color: #DAA520;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+    width: 58%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 52px;
+}
+
+/* ── FORM HEADER ── */
+.form-header {
+    margin-bottom: 32px;
+}
+
+.form-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #6B0F2B;
+    margin-bottom: 6px;
+}
+
+.form-header p {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.6;
+}
+
+/* ── MESSAGES ── */
+.messages { margin-bottom: 18px; }
+
+.alert {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #d4f0e0;
+    color: #1B5E35;
+    border-left: 4px solid #2E8B57;
+}
+
+.alert-error {
+    background: #fdecea;
+    color: #7B1C1C;
+    border-left: 4px solid #6B0F2B;
+}
+
+/* ── SECTION LABEL ── */
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #DAA520;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #f0e6c8;
+}
+
+/* ── INPUT BOX ── */
+.input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.input-box label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #2c2c2c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.input-box input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    color: #2c2c2c;
+    background: #fafafa;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.input-box input::placeholder {
+    color: #bbb;
+    font-size: 13px;
+}
+
+.input-box input:focus {
+    border-color: #6B0F2B;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(107,15,43,0.10);
+}
+
+/* ── FORGOT PASSWORD ── */
+.forgot-row {
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 24px;
+}
+
+.forgot-row a {
+    font-size: 12.5px;
+    color: #2E8B57;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.forgot-row a:hover {
+    color: #DAA520;
+    text-decoration: underline;
+}
+
+/* ── LOGIN BUTTON ── */
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #6B0F2B, #8B1A3A);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-btn:hover {
+    background: linear-gradient(135deg, #1B5E35, #2E8B57);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(27,94,53,0.30);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+/* gold shimmer */
+.login-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -75%;
+    width: 50%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(218,165,32,0.25), transparent);
+    transition: left 0.5s ease;
+}
+
+.login-btn:hover::after { left: 125%; }
+
+/* ── REGISTER LINK ── */
+.register-text {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #777;
+}
+
+.register-text a {
+    color: #6B0F2B;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-text a:hover {
+    color: #2E8B57;
+    text-decoration: underline;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 680px) {
+    .page-wrapper { flex-direction: column; }
+    .left-panel   { width: 100%; min-height: 200px; padding: 28px 20px; }
+    .right-panel  { width: 100%; padding: 32px 24px; }
+}

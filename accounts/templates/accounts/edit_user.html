@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head><title>Edit User</title>
+<style>body{font-family:Arial; background:#f5f5f5; display:flex; justify-content:center; padding:40px} .card{background:white; padding:30px; border-radius:15px; width:400px; box-shadow:0 5px 20px rgba(0,0,0,0.1)} input,select{width:100%; padding:10px; margin:8px 0; border:1px solid #ddd; border-radius:8px} .btn{background:#D4A017; color:black; padding:12px; width:100%; border:none; border-radius:8px; cursor:pointer; margin-top:10px; font-weight:bold}</style>
+</head>
+<body>
+<div class="card">
+<h2>Edit {{ edit_user.first_name }} {{ edit_user.last_name }}</h2>
+<form method="POST">{% csrf_token %}
+<label>First Name</label><input type="text" name="first_name" value="{{ edit_user.first_name }}" required>
+<label>Last Name</label><input type="text" name="last_name" value="{{ edit_user.last_name }}" required>
+<label>Email</label><input type="email" name="email" value="{{ edit_user.email }}" required>
+<label>Faculty</label><input type="text" name="faculty" value="{{ edit_user.faculty }}">
+<label>Programme</label><input type="text" name="programme" value="{{ edit_user.programme }}">
+<label>Year</label><input type="number" name="year" value="{{ edit_user.year_of_study }}">
+<label>Status</label>
+<select name="status"><option {% if edit_user.is_active %}selected{% endif %}>Active</option><option {% if not edit_user.is_active %}selected{% endif %}>Inactive</option></select>
+<button class="btn" type="submit">Update User</button>
+</form>
+<a href="{% url 'admin_dashboard' %}" style="display:block; text-align:center; margin-top:15px; color:#5D2A42;">← Back to Dashboard</a>
+</div>
+</body>
+</html>

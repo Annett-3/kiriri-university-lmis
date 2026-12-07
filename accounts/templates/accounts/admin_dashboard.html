@@ -1,0 +1,333 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
+
+    <style>
+    .admin-section h2 { font-size: 18px !important; font-weight:600 !important; }
+    .admin-section table { font-size: 13px !important; }
+    .admin-section th { font-size: 12px !important; text-transform:uppercase; letter-spacing:0.5px; }
+    .admin-section td { font-size: 13px !important; padding:10px 12px !important; }
+    .stat-info h3 { font-size: 22px !important; }
+    .stat-info p { font-size: 12px !important; }
+</style>
+</head>
+<body>
+
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Admin Portal</p>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div onclick="showSection('dashboard')" id="nav-dashboard" class="nav-item active">
+            🏠 Dashboard
+        </div>
+
+        <div onclick="showSection('students')" id="nav-students" class="nav-item">
+            🧑‍🎓 Students
+        </div>
+
+        <div onclick="showSection('lecturers')" id="nav-lecturers" class="nav-item">
+            👨‍🏫 Lecturers
+        </div>
+
+        <div onclick="showSection('courses')" id="nav-courses" class="nav-item">
+            📚 Courses
+        </div>
+
+        <div onclick="showSection('announcements')" id="nav-announcements" class="nav-item">
+            📢 Announcements
+        </div>
+
+        <div onclick="showSection('reports')" id="nav-reports" class="nav-item">
+            📊 Reports
+        </div>
+
+        <div onclick="showSection('settings')" id="nav-settings" class="nav-item">
+            ⚙️ Settings
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'profile' %}" class="nav-item">
+            👤 My Profile
+        </a>
+
+        <a href="#settings" class="nav-item" onclick="showSection('settings')">
+            🔒 Change Password
+        </a>
+
+        <a href="{% url 'logout' %}" class="logout-btn">
+            🚪 Logout
+        </a>
+    </div>
+</div>
+
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome back, <strong>{{ admin.first_name }} {{ admin.last_name }}</strong> 👋</p>
+        </div>
+        <div class="topbar-right">
+            <div class="admin-badge">
+                <div class="avatar">{{ admin.first_name|slice:":1" }}{{ admin.last_name|slice:":1" }}</div>
+                <div>
+                    <p class="badge-name">{{ admin.first_name }} {{ admin.last_name }}</p>
+                    <p class="badge-role">System Administrator</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-section" class="admin-section">
+        <div class="stats-grid">
+            <div class="stat-card burgundy"><div class="stat-icon">👩‍🎓</div><div class="stat-info"><h3>{{ total_students }}</h3><p>Total Students</p></div></div>
+            <div class="stat-card emerald"><div class="stat-icon">👨‍🏫</div><div class="stat-info"><h3>{{ total_lecturers }}</h3><p>Total Lecturers</p></div></div>
+            <div class="stat-card gold"><div class="stat-icon">📚</div><div class="stat-info"><h3>{{ total_courses }}</h3><p>Active Courses</p></div></div>
+            <div class="stat-card charcoal"><div class="stat-icon">📝</div><div class="stat-info"><h3>{{ total_assignments }}</h3><p>Assignments</p></div></div>
+        </div>
+        <p style="margin:20px; color:#666;">Click on Students or Lecturers on the left to manage them.</p>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="students-section" class="admin-section" style="display:none;">
+        <section class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2>Students</h2>
+                <div>
+                    <a href="/admin-dashboard/add-student/" style="text-decoration:none;"><button style="background:#5D2A42; color:white; padding:8px 16px; border:none; border-radius:8px; cursor:pointer;">+ Add Student</button></a>
+                    <a href="/admin-dashboard/export/" style="text-decoration:none; margin-left:8px;"><button style="background:white; border:1px solid #ccc; padding:8px 16px; border-radius:8px; cursor:pointer;">⬇ Export</button></a>
+                </div>
+            </div>
+            <table style="width:100%; background:white; border-radius:10px;">
+                <thead style="background:#2D2D3A; color:white;"><tr><th style="padding:12px;">ADM NO.</th><th>NAME</th><th>FACULTY</th><th>PROGRAMME</th><th>YEAR</th><th>STATUS</th><th>ACTION</th></tr></thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:12px;">{{ s.admission_number }}</td><td>{{ s.first_name }} {{ s.last_name }}</td><td>{{ s.faculty }}</td><td>{{ s.programme }}</td><td>Year {{ s.year_of_study }}</td>
+                        <td>{% if s.is_active %}<span style="background:#e0f5e9; color:green; padding:4px 10px; border-radius:15px; font-size:12px;">Active</span>{% else %}<span style="background:#ffe0e0; color:red; padding:4px 10px; border-radius:15px; font-size:12px;">Inactive</span>{% endif %}</td>
+                        <td><a href="/admin-dashboard/edit/{{ s.id }}/" style="background:#E6B422; color:black; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px;">Edit</a><a href="/admin-dashboard/delete/{{ s.id }}/" onclick="return confirm('Delete?')" style="background:#5D2A42; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px; margin-left:4px;">Delete</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="7" style="text-align:center; padding:20px;">No students yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+     <!-- LECTURERS - FIXED STAFF ID -->
+    <div id="lecturers-section" class="admin-section" style="display:none;">
+        <section class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2>Lecturers ({{ total_lecturers }})</h2>
+                <div>
+                    <a href="/admin-dashboard/add-lecturer/" style="text-decoration:none; background:#5D2A42; color:white; padding:8px 16px; border-radius:8px; font-size:13px;">+ Add Lecturer</a>
+                    <a href="/admin-dashboard/export-lecturers/" style="text-decoration:none; background:white; border:1px solid #ccc; padding:8px 16px; border-radius:8px; font-size:13px; margin-left:8px; color:#333;">⬇ Export</a>
+                </div>
+            </div>
+            <table style="width:100%; background:white; border-radius:10px;">
+                <thead><tr style="background:#3D3B4F; color:white; text-align:left;"><th style="padding:12px;">STAFF ID</th><th style="padding:12px;">NAME</th><th style="padding:12px;">FACULTY</th><th style="padding:12px;">EMAIL</th><th style="padding:12px;">ACTION</th></tr></thead>
+                <tbody>
+                {% for l in lecturers %}
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:12px;">{{ l.staff_id|default:l.username }}</td>
+                    <td style="padding:12px;">{{ l.first_name }} {{ l.last_name }}</td>
+                    <td style="padding:12px;">{{ l.get_faculty_display|default:l.faculty|default:"-" }}</td>
+                    <td style="padding:12px;">{{ l.email }}</td>
+                    <td style="padding:12px;"><a href="/admin-dashboard/edit/{{ l.id }}/" style="background:#FFF2CC; color:#8A6D00; padding:6px 10px; border-radius:5px; text-decoration:none;">Edit</a><a href="/admin-dashboard/delete/{{ l.id }}/" onclick="return confirm('Delete?')" style="background:#EDE8EF; color:#5D2A42; padding:6px 10px; border-radius:5px; text-decoration:none; margin-left:5px;">Delete</a></td>
+                </tr>
+                {% empty %}<tr><td colspan="5" style="padding:20px; text-align:center; color:#888;">No lecturers added yet. Add one to see here.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+    
+    <!-- COURSES - NOW REAL WITH YOUR MODEL -->
+    <div id="courses-section" class="admin-section" style="display:none;">
+        <section class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2>Courses ({{ total_courses }})</h2>
+                <div>
+                    <a href="/admin-dashboard/add-course/" style="text-decoration:none; background:#5D2A42; color:white; padding:8px 16px; border-radius:8px; font-size:13px;">+ Add Course</a>
+                    <a href="/admin-dashboard/export-courses/" style="text-decoration:none; background:white; border:1px solid #ccc; padding:8px 16px; border-radius:8px; font-size:13px; margin-left:8px; color:#333;">⬇ Export</a>
+                </div>
+            </div>
+            <table style="width:100%; background:white; border-radius:10px;">
+                <thead><tr style="background:#3D3B4F; color:white; text-align:left;">
+                    <th style="padding:12px;">CODE</th>
+                    <th style="padding:12px;">NAME</th>
+                    <th style="padding:12px;">FACULTY</th>
+                    <th style="padding:12px;">YEAR / SEM</th>
+                    <th style="padding:12px;">LECTURER</th>
+                    <th style="padding:12px;">STUDENTS</th>
+                    <th style="padding:12px;">STATUS</th>
+                    <th style="padding:12px;">ACTION</th>
+                </tr></thead>
+                <tbody>
+                {% for course in courses %}
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:12px;">{{ course.course_code }}</td>
+                    <td style="padding:12px;">{{ course.course_name }}</td>
+                    <td style="padding:12px; font-size:12px;">{{ course.get_faculty_display }}</td>
+                    <td style="padding:12px;">Y{{ course.year }} - S{{ course.semester }}</td>
+                    <td style="padding:12px;">{% if course.lecturer %}{{ course.lecturer.first_name }} {{ course.lecturer.last_name }}{% else %}<span style="color:#999;">Unassigned</span>{% endif %}</td>
+                    <td style="padding:12px;">{{ course.total_students }}</td>
+                    <td style="padding:12px;">{% if course.is_active %}<span style="background:#e0f5e9; color:green; padding:4px 10px; border-radius:15px; font-size:12px;">Active</span>{% else %}<span style="background:#ffe0e0; color:red; padding:4px 10px; border-radius:15px; font-size:12px;">Inactive</span>{% endif %}</td>
+                    <td style="padding:12px;">
+                        <a href="/admin-dashboard/edit-course/{{ course.id }}/" style="background:#FFF2CC; color:#8A6D00; padding:6px 10px; border-radius:5px; text-decoration:none; font-size:12px;">Edit</a>
+                        <a href="/admin-dashboard/delete-course/{{ course.id }}/" onclick="return confirm('Delete this course?')" style="background:#EDE8EF; color:#5D2A42; padding:6px 10px; border-radius:5px; text-decoration:none; margin-left:5px; font-size:12px;">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="padding:20px; text-align:center; color:#888;">No courses added yet. Click + Add Course</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- ANNOUNCEMENTS, REPORTS, SETTINGS - kept as you had -->
+     <div id="announcements-section" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:20px; border-radius:10px;">
+    <h3>Recent Announcements</h3>
+    <a href="{% url 'admin_announcements' %}" style="background:#28a745; color:white; padding:8px 16px; text-decoration:none; border-radius:5px;">+ Post Announcement</a>
+  </div>
+
+  <div style="margin-top:20px;">
+    {% for a in announcements %}
+      <div style="border-left:4px solid green; background:white; padding:15px; margin:10px 0; border-radius:5px;">
+        <b>{{ a.title }}</b> <small style="color:gray;"> - {{ a.target }} - {{ a.posted_at }}</small>
+        <p>{{ a.body }}</p>
+      </div>
+    {% empty %}
+      <p style="background:white; padding:20px;">No announcements yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="reports-section" style="display:none;">
+  <h2>System Reports</h2>
+  
+  <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:15px; margin-top:20px;">
+    <div style="background:white; padding:20px; border-radius:10px; border-left:4px solid blue;">
+      <h4>Total Students</h4>
+      <h2>{{ total_students }}</h2>
+    </div>
+    <div style="background:white; padding:20px; border-radius:10px; border-left:4px solid green;">
+      <h4>Total Lecturers</h4>
+      <h2>{{ total_lecturers }}</h2>
+    </div>
+    <div style="background:white; padding:20px; border-radius:10px; border-left:4px solid orange;">
+      <h4>Total Courses</h4>
+      <h2>{{ total_courses }}</h2>
+    </div>
+    <div style="background:white; padding:20px; border-radius:10px; border-left:4px solid purple;">
+      <h4>Faculties</h4>
+      <h2>{{ total_faculty }}</h2>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+    <div style="background:white; padding:20px; border-radius:10px;">
+      <h4>Recent Students</h4>
+      <table style="width:100%; margin-top:10px;">
+        <tr style="background:#f5f5f5;"><th>Name</th><th>Email</th></tr>
+        {% for s in recent_students %}
+        <tr><td>{{ s.username }}</td><td>{{ s.email }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div style="background:white; padding:20px; border-radius:10px;">
+      <h4>Recent Courses</h4>
+      <table style="width:100%; margin-top:10px;">
+        <tr style="background:#f5f5f5;"><th>Course</th><th>Date</th></tr>
+        {% for c in recent_courses %}
+        <tr><td>{{ c }}</td><td>{{ c.date_created|date:"M d" }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="settings-section" style="display:none;">
+  <h2>System Settings</h2>
+
+  {% if messages %}
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <div style="padding:10px; margin:10px 0; background:#ffcccc; border-radius:5px;">{{ message }}</div>
+    {% else %}
+      <div style="padding:10px; margin:10px 0; background:#ccffcc; border-radius:5px;">{{ message }}</div>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+  
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+    
+    <div style="background:white; padding:20px; border-radius:10px;">
+      <h4>👤 Admin Profile</h4>
+      <p><b>Username:</b> {{ request.user.username }}</p>
+      <p><b>Email:</b> {{ request.user.email }}</p>
+      <p><b>Role:</b> {{ request.user.role }}</p>
+      <p><b>Last Login:</b> {{ request.user.last_login }}</p>
+    </div>
+
+    <div style="background:white; padding:20px; border-radius:10px;">
+      <h4>🔒 Change Password</h4>
+      <form method="POST" style="margin-top:15px;">
+        {% csrf_token %}
+        <input type="password" name="old_password" placeholder="Old Password" required style="width:100%; padding:10px; margin:5px 0; border-radius:5px; border:1px solid #ccc;">
+        <input type="password" name="new_password1" placeholder="New Password" required style="width:100%; padding:10px; margin:5px 0; border-radius:5px; border:1px solid #ccc;">
+        <input type="password" name="new_password2" placeholder="Confirm New Password" required style="width:100%; padding:10px; margin:5px 0; border-radius:5px; border:1px solid #ccc;">
+        <button type="submit" name="change_password" style="width:100%; padding:10px; background:#28a745; color:white; border:none; border-radius:5px; cursor:pointer; margin-top:10px;">Update Password</button>
+      </form>
+    </div>
+
+  </div>
+
+  <div style="background:white; padding:20px; border-radius:10px; margin-top:20px;">
+    <h4>🏫 System Information</h4>
+    <p><b>System Name:</b> Kiriri LMS</p>
+    <p><b>Version:</b> 1.0</p>
+    <p><b>Current Semester:</b> Sept - Dec 2026</p>
+    <p><b>Django Version:</b> 6.1.2</p>
+    <p style="color:gray; margin-top:10px;">For more settings like semester change, edit in admin panel.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showSection(name){
+    document.querySelectorAll('.admin-section').forEach(s => s.style.display='none');
+    let el = document.getElementById(name + '-section');
+    if(el) el.style.display='block';
+    document.querySelectorAll('.sidebar-nav div').forEach(d => d.style.background='');
+    let nav = document.getElementById('nav-' + name);
+    if(nav) nav.style.background='#3D3B4F';
+}
+</script>
+
+</body>
+</html>

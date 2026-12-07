@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Assignment | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/lecturer_dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Lecturer Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'lecturer_dashboard' %}" class="nav-item">
+            <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#courses" class="nav-item">
+            <span class="icon">📚</span> My Courses
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#assignments" class="nav-item active">
+            <span class="icon">📝</span> Assignments
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#submissions" class="nav-item">
+            <span class="icon">📥</span> Submissions
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#grades" class="nav-item">
+            <span class="icon">📊</span> Grades
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#announcements" class="nav-item">
+            <span class="icon">📢</span> Announcements
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#students" class="nav-item">
+            <span class="icon">👩‍🎓</span> My Students
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout/" class="logout-btn">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>{{ assignment.title }}</h1>
+            <p>{{ assignment.course.course_code }} — {{ assignment.course.course_name }}</p>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'lecturer_dashboard' %}" class="btn-outline">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ASSIGNMENT DETAILS -->
+    <div class="section">
+        <div class="assignment-details">
+            <div class="detail-card">
+                <div class="detail-item">
+                    <span class="detail-label">Course</span>
+                    <span class="detail-value">{{ assignment.course.course_code }} — {{ assignment.course.course_name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Due Date</span>
+                    <span class="detail-value">{{ assignment.due_date|date:"d M Y, H:i" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Maximum Marks</span>
+                    <span class="detail-value">{{ assignment.max_marks }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value">
+                        {% if assignment.is_active %}
+                        <span class="status active">Active</span>
+                        {% else %}
+                        <span class="status closed">Closed</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="description-card">
+                <h3>📋 Instructions</h3>
+                <p>{{ assignment.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div class="section">
+        <div class="section-header">
+            <h2>📥 Submissions ({{ submissions.count }})</h2>
+            <span class="badge-count">
+    {{ submitted_count }} / {{ total_students }} submitted
+</span>
+            
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Admission No.</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Marks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                    <tr>
+                        <td>{{ submission.student.get_full_name }}</td>
+                        <td>{{ submission.student.admission_number }}</td>
+                        <td>{{ submission.submitted_at|date:"d M Y" }}</td>
+                        <td>
+                            {% if submission.status == 'graded' %}
+                            <span class="status graded">Graded</span>
+                            {% else %}
+                            <span class="status pending">Not Graded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if submission.marks %}
+                            {{ submission.marks }} / {{ assignment.max_marks }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'grade_submission' submission.id %}"
+                               class="btn-sm emerald">
+                                {% if submission.status == 'graded' %}
+                                ✏️ Edit Grade
+                                {% else %}
+                                📊 Grade
+                                {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:#888;">
+                            No submissions yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- NOT SUBMITTED -->
+    <div class="section">
+        <div class="section-header">
+            <h2>⚠️ Not Submitted ({{ not_submitted.count }})</h2>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Admission No.</th>
+                        <th>Programme</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in not_submitted %}
+                    <tr>
+                        <td>{{ student.get_full_name }}</td>
+                        <td>{{ student.admission_number }}</td>
+                        <td>{{ student.get_programme_display }}</td>
+                        <td>Year {{ student.year_of_study }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:#2E8B57;">
+                            🎉 All students have submitted!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

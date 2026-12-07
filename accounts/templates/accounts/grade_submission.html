@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Submission | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/lecturer_dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Lecturer Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'lecturer_dashboard' %}" class="nav-item">
+            <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#assignments" class="nav-item active">
+            <span class="icon">📝</span> Assignments
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#submissions" class="nav-item">
+            <span class="icon">📥</span> Submissions
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#grades" class="nav-item">
+            <span class="icon">📊</span> Grades
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout/" class="logout-btn">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Grade Submission</h1>
+            <p>{{ submission.assignment.title }} — {{ submission.assignment.course.course_code }}</p>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'view_assignment' submission.assignment.id %}"
+               class="btn-outline">← Back</a>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- GRADE FORM -->
+    <div class="section">
+        <div class="form-card">
+
+            <!-- Student Info -->
+            <div class="student-info-card">
+                <div class="avatar">
+                    {{ submission.student.first_name|slice:":1" }}{{ submission.student.last_name|slice:":1" }}
+                </div>
+                <div>
+                    <h3>{{ submission.student.get_full_name }}</h3>
+                    <p>{{ submission.student.admission_number }} · {{ submission.student.get_programme_display }}</p>
+                    <p>Submitted: {{ submission.submitted_at|date:"d M Y, H:i" }}</p>
+                </div>
+            </div>
+
+            <!-- Submitted File -->
+            {% if submission.file %}
+            <div class="file-card">
+                <span>📎 Submitted File:</span>
+                <a href="{{ submission.file.url }}" target="_blank" class="btn-sm emerald">
+                    Download File
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Student Comment -->
+            {% if submission.comment %}
+            <div class="comment-card">
+                <h4>💬 Student Comment:</h4>
+                <p>{{ submission.comment }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Grade Form -->
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="section-title" style="margin-top:24px;">
+                    <h3>📊 Enter Grade</h3>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Marks (out of {{ submission.assignment.max_marks }})</label>
+                        <input type="number"
+                               name="marks"
+                               min="0"
+                               max="{{ submission.assignment.max_marks }}"
+                               value="{{ submission.marks|default:'' }}"
+                               placeholder="Enter marks"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Status</label>
+                        <input type="text"
+                               value="{{ submission.get_status_display }}"
+                               disabled>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Feedback / Comments</label>
+                    <textarea name="feedback"
+                              rows="4"
+                              placeholder="Enter feedback for the student...">{{ submission.feedback|default:'' }}</textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="register-btn">
+                        ✅ Save Grade
+                    </button>
+                    <a href="{% url 'view_assignment' submission.assignment.id %}"
+                       class="btn-cancel">Cancel</a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

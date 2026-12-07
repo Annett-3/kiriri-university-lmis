@@ -1,0 +1,33 @@
+{% load static %}
+<h2 style="margin-left:270px;">Post Announcement</h2>
+<form method="POST" style="margin-left:270px;">
+{% csrf_token %}
+<input type="text" name="title" placeholder="Title" required style="width:60%;padding:10px;"><br><br>
+<textarea name="body" placeholder="Message" required style="width:60%;padding:10px;height:100px;"></textarea><br><br>
+<select name="target" required style="padding:10px;">
+<option value="all">All</option>
+<option value="students">Students</option>
+<option value="lecturers">Lecturers</option>
+<option value="course">Course</option>
+</select><br><br>
+<button type="submit" style="background:green;color:white;padding:10px;">Post</button>
+<a href="/admin-dashboard/">Back</a>
+</form>
+
+<div style="margin-left:270px;margin-top:20px;">
+{% for a in announcements %}
+<div style="border:1px solid #ddd;padding:10px;margin-bottom:10px;">
+<b>{{ a.title }}</b> - {{ a.posted_at }} 
+
+<form method="POST" action="{% url 'delete_announcement' a.id %}" style="display:inline;float:right;">
+    {% csrf_token %}
+    <button type="submit" style="color:red;background:none;border:none;cursor:pointer;"
+            onclick="return confirm('Are you sure you want to delete this announcement?');">
+        Delete
+    </button>
+</form>
+
+<p>{{ a.body }}</p>
+</div>
+{% endfor %}
+</div>

@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Assignment | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/lecturer_dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Lecturer Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'lecturer_dashboard' %}" class="nav-item">
+            <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#courses" class="nav-item">
+            <span class="icon">📚</span> My Courses
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#assignments" class="nav-item active">
+            <span class="icon">📝</span> Assignments
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#submissions" class="nav-item">
+            <span class="icon">📥</span> Submissions
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#grades" class="nav-item">
+            <span class="icon">📊</span> Grades
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#announcements" class="nav-item">
+            <span class="icon">📢</span> Announcements
+        </a>
+        <a href="{% url 'lecturer_dashboard' %}#students" class="nav-item">
+            <span class="icon">👩‍🎓</span> My Students
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout/" class="logout-btn">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Create Assignment</h1>
+            <p>Fill in the details below to create a new assignment</p>
+        </div>
+        <div class="topbar-right">
+            <div class="lecturer-badge">
+                <div class="avatar">
+                    {{ lecturer.first_name|slice:":1" }}{{ lecturer.last_name|slice:":1" }}
+                </div>
+                <div>
+                    <p class="badge-name">{{ lecturer.first_name }} {{ lecturer.last_name }}</p>
+                    <p class="badge-role">Lecturer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- FORM -->
+    <div class="section">
+        <div class="form-card">
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- SECTION: Assignment Details -->
+                <div class="section-title">
+                    <h3>📝 Assignment Details</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>Course</label>
+                    <select name="course" required>
+    <option value="" disabled>-- Select Course --</option>
+    {% for course in courses %}
+    <option value="{{ course.id }}"
+        {% if selected_course_id == course.id|stringformat:"s" %}
+        selected
+        {% endif %}>
+        {{ course.course_code }} — {{ course.course_name }}
+    </option>
+    {% endfor %}
+</select>
+                    
+                </div>
+
+                <div class="form-group">
+                    <label>Assignment Title</label>
+                    <input type="text"
+                           name="title"
+                           placeholder="Enter assignment title"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description / Instructions</label>
+                    <textarea name="description"
+                              rows="5"
+                              placeholder="Enter assignment instructions or description"
+                              required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Maximum Marks</label>
+                        <input type="number"
+                               name="max_marks"
+                               placeholder="e.g. 100"
+                               min="1"
+                               value="100"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="datetime-local"
+                               name="due_date"
+                               required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Attachment (Optional)</label>
+                    <input type="file" name="file">
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="form-buttons">
+                    <button type="submit" class="register-btn">
+                        📝 Create Assignment
+                    </button>
+                    <a href="{% url 'lecturer_dashboard' %}" class="btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

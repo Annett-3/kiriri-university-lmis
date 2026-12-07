@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Attendance | Kiriri LMIS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'images/logo.png' %}" alt="KWUST Logo">
+        <h2>KWUST LMIS</h2>
+        <p>Student Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'dashboard' %}" class="nav-item">
+            <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="{% url 'dashboard' %}#courses" class="nav-item">
+            <span class="icon">📚</span> My Courses
+        </a>
+        <a href="{% url 'dashboard' %}#assignments" class="nav-item">
+            <span class="icon">📝</span> Assignments
+        </a>
+        <a href="{% url 'dashboard' %}#grades" class="nav-item">
+            <span class="icon">📊</span> Grades
+        </a>
+        <a href="{% url 'attendance' %}" class="nav-item active">
+            <span class="icon">📋</span> Attendance
+        </a>
+        <a href="{% url 'dashboard' %}#announcements" class="nav-item">
+            <span class="icon">📢</span> Announcements
+        </a>
+        <a href="{% url 'dashboard' %}#timetable" class="nav-item">
+            <span class="icon">🗓️</span> Timetable
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout/" class="logout-btn">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>📋 My Attendance</h1>
+            <p>Your attendance record across all courses</p>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'dashboard' %}" class="btn-view">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- OVERVIEW CARDS -->
+    <div class="section">
+        <div class="stats-grid">
+
+            <div class="stat-card burgundy">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>{{ overall_percent }}%</h3>
+                    <p>Overall Attendance</p>
+                </div>
+            </div>
+
+            <div class="stat-card emerald">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>{{ overall_present }}</h3>
+                    <p>Classes Present</p>
+                </div>
+            </div>
+
+            <div class="stat-card gold">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <h3>{{ overall_total }}</h3>
+                    <p>Total Classes</p>
+                </div>
+            </div>
+
+            <div class="stat-card charcoal">
+                <div class="stat-icon">❌</div>
+                <div class="stat-info">
+                    <h3>{{ overall_absent }}</h3>
+                    <p>Classes Absent</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PER COURSE STATS -->
+    <div class="section">
+        <div class="section-header">
+            <h2>📚 Attendance by Course</h2>
+        </div>
+        <div class="courses-grid">
+            {% for s in stats %}
+            <div class="course-card">
+                <div class="course-top
+                    {% if s.percent >= 75 %}emerald-bg
+                    {% elif s.percent >= 50 %}gold-bg
+                    {% else %}burgundy-bg{% endif %}">
+                    <span class="course-code">{{ s.course__course_code }}</span>
+                    <span style="color:rgba(255,255,255,0.85); font-size:13px;">
+                        {{ s.percent }}%
+                    </span>
+                </div>
+                <div class="course-body">
+                    <h3>{{ s.course__course_name }}</h3>
+                    <div style="display:flex; gap:12px; font-size:12.5px;
+                                color:#666; margin-top:8px;">
+                        <span style="color:#2E8B57;">✅ Present: {{ s.present }}</span>
+                        <span style="color:#6B0F2B;">❌ Absent: {{ s.absent }}</span>
+                        <span style="color:#DAA520;">⏰ Late: {{ s.late }}</span>
+                    </div>
+                    <div class="progress-bar" style="margin-top:10px;">
+                        <div class="progress-fill" style="width:{{ s.percent }}%"></div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:#888;">No attendance records yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- RECENT RECORDS -->
+    <div class="section">
+        <div class="section-header">
+            <h2>📅 Recent Attendance Records</h2>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.date }}</td>
+                        <td>{{ r.course.course_code }} — {{ r.course.course_name }}</td>
+                        <td>
+                            {% if r.status == 'present' %}
+                            <span class="status active">✅ Present</span>
+                            {% elif r.status == 'absent' %}
+                            <span class="status overdue">❌ Absent</span>
+                            {% elif r.status == 'late' %}
+                            <span class="status pending">⏰ Late</span>
+                            {% else %}
+                            <span class="status closed">📝 Excused</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:#888; padding:30px;">
+                            No attendance records yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

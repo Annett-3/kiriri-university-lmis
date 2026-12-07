@@ -1,0 +1,14 @@
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-journal
+.env
+.env.*
+staticfiles/
+media/
+kiriri_data.json
+.vscode/
+.DS_Store
+Thumbs.db
